@@ -1,0 +1,157 @@
+// AI读书吧 — 数据库 Schema
+// 使用 Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 用户
+model User {
+  id         String   @id @default(cuid())
+  name       String
+  avatar     String   @default("🐼")
+  grade      String   @default("一年级") // 年级
+  parentId   String?  // 关联家长
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  progress   ReadingProgress[]
+  voiceProfiles VoiceProfile[]
+  vocabRecords VocabRecord[]
+}
+
+// 书目
+model Book {
+  id          String   @id @default(cuid())
+  title       String
+  author      String
+  type        String   // 童话、小说、寓言等
+  grade       String   // low/mid/high
+  icon        String   // emoji
+  intro       String
+  tips        String   // JSON array
+  coverUrl    String?
+  aiSummary   String?  // AI导读卡缓存
+  createdAt   DateTime @default(now())
+
+  pages       BookPage[]
+  progress    ReadingProgress[]
+}
+
+// 书目页面
+model BookPage {
+  id            String @id @default(cuid())
+  bookId        String
+  book          Book   @relation(fields: [bookId], references: [id])
+  pageNumber    Int
+  illustration  String // emoji
+  leftText      String
+  rightText     String
+  sort          Int    @default(0)
+
+  @@index([bookId])
+}
+
+// 古诗
+model Poem {
+  id          String @id @default(cuid())
+  title       String
+  author      String
+  dynasty     String
+  grade       String // 年级
+  preview     String
+  pinyin      String
+  content     String
+  translation String?
+  createdAt   DateTime @default(now())
+
+  readings    PoemReading[]
+}
+
+// 古诗朗读记录
+model PoemReading {
+  id         String   @id @default(cuid())
+  poemId     String
+  poem       Poem     @relation(fields: [poemId], references: [id])
+  userId     String
+  score      Float?   // 朗读评分 0-100
+  accuracy   Float?   // 发音准确性
+  fluency    Float?   // 流利度
+  createdAt  DateTime @default(now())
+
+  @@index([userId, poemId])
+}
+
+// 阅读进度
+model ReadingProgress {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  bookId       String
+  book         Book     @relation(fields: [bookId], references: [id])
+  currentPage  Int      @default(0)
+  totalPages   Int      @default(0)
+  readDuration Int      @default(0) // 阅读时长(秒)
+  isCompleted  Boolean  @default(false)
+  lastReadAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, bookId])
+  @@index([userId])
+}
+
+// 音色配置
+model VoiceProfile {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  name      String   // 音色名称
+  voiceId   String   // CosyVoice voice_id
+  type      String   @default("cloned") // preset/cloned
+  emoji     String   @default("🎤")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// 词汇记录
+model VocabRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  word      String
+  pinyin    String
+  meaning   String
+  example   String
+  bookId    String?  // 来自哪本书
+  reviewCount Int    @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, word])
+  @@index([userId])
+}
+
+// 勋章
+model Badge {
+  id         String @id @default(cuid())
+  badgeKey   String @unique // 唯一标识
+  name       String
+  emoji      String
+  condition  String
+}
+
+// 用户勋章
+model UserBadge {
+  id         String   @id @default(cuid())
+  userId     String
+  badgeId    String
+  unlockedAt DateTime @default(now())
+
+  @@unique([userId, badgeId])
+  @@index([userId])
+}

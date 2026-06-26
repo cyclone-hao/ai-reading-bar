@@ -1,26 +1,93 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ===== AI读书吧 — 温暖可爱儿童主题 ===== */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* 温暖背景 */
+  --color-bg-deep: #FFF8F0;
+  --color-bg-card: #FFFFFF;
+  --color-bg-card-hover: #FFF0E8;
+
+  /* 主色调 — 珊瑚暖色系 */
+  --color-blue-1: #FF8B6B;
+  --color-blue-2: #FF6B5A;
+  --color-purple-1: #A78BFA;
+  --color-purple-2: #8B6FE0;
+  --color-green-1: #6DD4A1;
+  --color-orange-1: #FFA64D;
+  --color-pink-1: #FF8FAB;
+  --color-gold-1: #FFD04D;
+
+  /* 文字色 — 温暖棕色系 */
+  --color-text-bright: #4A3728;
+  --color-text-mid: #7A6B5D;
+  --color-text-dim: #B8A898;
+
+  /* 圆角 — 更大的圆角增加可爱感 */
+  --radius-lg: 24px;
+  --radius-md: 18px;
+  --radius-sm: 14px;
+
+  /* 阴影 — 柔和温暖 */
+  --shadow-card: 0 4px 20px rgba(180, 140, 100, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-glow: 0 0 20px rgba(255, 139, 107, 0.2);
+
+  /* 字体 */
+  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-kai: 'KaiTi', 'STKaiti', 'FangSong', serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@tailwind base;
+@tailwind utilities;
+
+/* ===== 基础层 ===== */
+@layer base {
+  html {
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-bg-deep);
+    color: var(--color-text-bright);
+    user-select: none;
+    -webkit-user-select: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ===== 滚动条样式 ===== */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(180, 140, 100, 0.3);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(180, 140, 100, 0.5);
+}
+
+/* ===== 焦点可见样式 ===== */
+*:focus-visible {
+  outline: 3px solid var(--color-blue-1);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/* ===== 浮动气泡动画 ===== */
+@keyframes floatBubble {
+  0%, 100% {
+    transform: translateY(0) translateX(0) scale(1);
+  }
+  25% {
+    transform: translateY(-30px) translateX(15px) scale(1.05);
+  }
+  50% {
+    transform: translateY(-10px) translateX(-10px) scale(0.97);
+  }
+  75% {
+    transform: translateY(-40px) translateX(8px) scale(1.02);
+  }
 }
